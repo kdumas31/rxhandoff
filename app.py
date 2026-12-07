@@ -3,6 +3,8 @@ import json
 from datetime import datetime, date
 import uuid
 
+from render import PHI_BANNER, issue_card_html, note_card_html
+
 st.set_page_config(
     page_title="RxHandoff | Pharmacy Shift Dashboard",
     page_icon="💊",
@@ -167,6 +169,8 @@ def init_state():
 
 init_state()
 
+st.warning(PHI_BANNER, icon="⚠️")
+
 # — Sidebar ————————————————————————————————————————————————
 
 with st.sidebar:
@@ -237,18 +241,7 @@ if page == "Handoff Board":
             if issue.get("flag_level_pending"):
                 flags += '<span class="tag">🧪 Level Pending</span>'
 
-            st.markdown(f"""
-<div class="rx-card {css_class}">
-  <div style="display:flex;justify-content:space-between;align-items:center;">
-    <span style="font-family:\'IBM Plex Mono\',monospace;font-size:0.8rem;color:#8b949e;">{issue['ts']} · {issue['mrn']} · {issue['unit']} {issue['bed']}</span>
-    <span class="tag">{issue['priority']}</span>
-  </div>
-  <div style="font-weight:600;margin:6px 0 4px;">{issue['name']}</div>
-  <div style="font-size:0.88rem;color:#c9d1d9;margin-bottom:8px;">{issue['summary']}</div>
-  <span class="tag">{issue['category']}</span>
-  {flags}
-</div>
-""", unsafe_allow_html=True)
+            st.markdown(issue_card_html(issue, css_class, flags), unsafe_allow_html=True)
 
             with st.expander("Update status", expanded=False):
                 new_status = st.selectbox(
@@ -327,12 +320,7 @@ elif page == "Shift Notes":
 
     st.divider()
     for n in st.session_state.shift_notes:
-        st.markdown(f"""
-<div class="rx-card stable">
-  <div style="font-family:\'IBM Plex Mono\',monospace;font-size:0.75rem;color:#8b949e;">{n['ts']} · {n['author']}</div>
-  <div style="margin-top:6px;font-size:0.9rem;">{n['note']}</div>
-</div>
-""", unsafe_allow_html=True)
+        st.markdown(note_card_html(n), unsafe_allow_html=True)
 
 # — Page: Shift Summary ——————————————————————————————————————
 
